@@ -1,0 +1,61 @@
+# Every number in the project lives here. Nothing is hardcoded in the code.
+# Values marked "starting value" come from the PRD and may be tuned on development cases only.
+
+random_seed: 42
+
+metric:
+  primary: pr_auc            # works well when the "yes" answer is rare
+  show_claimed_metric: true  # the originally claimed metric always stays visible
+
+thresholds:                  # starting values, fixed before the benchmark runs
+  major_points: 10           # a drop of 10 points or more is major
+  minor_points: 3            # 3 to 10 is minor, under 3 is noise
+  confidence_level: 0.95     # the chance range must exclude zero
+
+bootstrap:
+  n_resamples: 1000          # resample test predictions, not whole retrainings
+  block_size: null           # time-block size; null means chosen from the data
+
+budget:
+  mode: fraction             # fraction | seconds
+  fraction: 0.40             # share of the total cost of all checks (starting value)
+  seconds: null              # used when mode is seconds
+  reserve_for_final_refit: true
+  sweep_levels: [0.25, 0.40, 0.60, 1.00]
+
+cost:
+  calibration_rows: 2000     # rows used to time a small sample run of the user's pipeline
+
+checks:
+  enabled:
+    - one_column_test
+    - repeated_rows
+    - was_it_known
+    - shuffled_answers
+    - remove_columns
+    - whole_group_holdout
+    - time_split
+    - prepare_inside_split
+  one_column_test:
+    suspicion_level: null    # chosen in the one-column test issue
+  repeated_rows:
+    near_duplicate_tolerance: 0.0
+  shuffled_answers:
+    n_shuffles: 20           # starting value
+  whole_group_holdout:
+    holdout_fraction: 0.2
+  time_split:
+    test_fraction: 0.2
+
+llm:
+  provider: groq             # groq | openai | fake (fake is for tests, no network)
+  model: null
+  temperature: 0
+  seed: 42
+  max_retries: 3
+  timeout_seconds: 60
+
+paths:
+  data_dir: data
+  runs_dir: runs
+  results_dir: results
