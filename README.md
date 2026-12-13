@@ -1,6 +1,6 @@
-# Budget-Aware ML Leakage Auditor
+# Sneak Peek
 
-An AI agent that checks whether a machine learning model's test score is real or fake.
+Did your model sneak a peek at the answers? Sneak Peek is a budget-aware AI agent that checks whether a machine learning model's test score is real or fake.
 It has 8 checks and a limited computing budget, so it picks each check carefully and reads the
 result of the last one before choosing the next.
 

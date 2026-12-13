@@ -1,6 +1,6 @@
-# PRD: Budget-Aware ML Leakage Auditor
+# PRD: Sneak Peek
 
-*An AI agent that checks whether a model's test score is real or fake. Time is limited, so it chooses its checks carefully. Final draft, for review before we build.*
+*Sneak Peek is an AI agent that checks whether a model's test score is real or fake. Time is limited, so it chooses its checks carefully. Final draft, for review before we build.*
 
 ## 1. Problem Statement
 
