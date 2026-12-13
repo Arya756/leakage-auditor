@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "leakage-auditor"
+name = "sneak-peek"
 version = "0.0.1"
-description = "A budget-aware agent that checks whether an ML model's test score is real or inflated by leakage."
+description = "Did your model sneak a peek? A budget-aware agent that checks whether an ML test score is real or inflated by leakage."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -20,7 +20,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/leakage_auditor"]
+packages = ["src/sneak_peek"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

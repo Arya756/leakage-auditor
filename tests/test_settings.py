@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from leakage_auditor.settings import Settings, load_settings
+from sneak_peek.settings import Settings, load_settings
 
 
 def test_default_settings_load():
