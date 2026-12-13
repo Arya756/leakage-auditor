@@ -26,6 +26,8 @@ The four most common causes:
 
 Tools like Deepchecks, Evidently and Giskard run a **fixed list** of tests. Deepchecks already warns about some leaks, such as a column that predicts too well. Cleanlab finds wrongly labelled data. These tools catch many problems. But they do not choose *which* check to do next based on what the last check showed, and they do not think about how long each check takes. When some checks are slow and time is limited, a fixed order can waste the time on harmless checks and never reach the one that finds the real problem.
 
+Prevention comes first. If you control the pipeline, the best fix is to stop the mistakes before they happen: split by group or by time, and fit every preparation step inside the training split. Researchers have also built static analyzers that read the code and warn about preprocessing and overlap leaks, and they found leakage in nearly 30% of more than 100,000 public notebooks. This tool does not replace these. It is for what they cannot cover: a pipeline you did not write and cannot change (a paper, a vendor, a teammate), leaks that depend on what a column means, and measuring how much of the score is fake. It treats the pipeline as a black box, retrains it and measures the effect. That costs more computing than reading code, which is why the time limit matters.
+
 ### The problem in one sentence
 
 There is no simple tool that looks at a suspiciously good score the way an experienced reviewer would: pick the most useful check for its time cost, learn from the result, then pick the next one, all within a time limit. We also have to show that this smart choosing really beats simpler methods. That is what this project tests.
@@ -145,7 +147,7 @@ Report: **Sure about:** the column is recorded after the outcome. **Effect on th
 - Random choice
 - A plain AI with no checks, given only the score and the column names
 - A perfect "oracle" that knows the flaws (defined for one flaw and for several)
-- Deepchecks, as an existing tool
+- Deepchecks and a static code analyzer, as existing tools
 
 Each method runs at several time limits: 25%, 40%, 60% and 100% of the time needed to run all checks. We plot how good the results are against the time used.
 
