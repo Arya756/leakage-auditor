@@ -28,9 +28,11 @@ Tools like Deepchecks, Evidently and Giskard run a **fixed list** of tests. Deep
 
 Prevention comes first. If you control the pipeline, the best fix is to stop the mistakes before they happen: split by group or by time, and fit every preparation step inside the training split. Researchers have also built static analyzers that read the code and warn about preprocessing and overlap leaks, and they found leakage in nearly 30% of more than 100,000 public notebooks. This tool does not replace these. It is for what they cannot cover: a pipeline you did not write and cannot change (a paper, a vendor, a teammate), leaks that depend on what a column means, and measuring how much of the score is fake. It treats the pipeline as a black box, retrains it and measures the effect. That costs more computing than reading code, which is why the time limit matters.
 
+**Small leakage libraries also exist.** For example, ml-leakcheck checks data and code and has a pull-request gate, tabaudit audits tabular datasets for leakage, duplicates and label noise, and LeakLens reports what is left after a leak is removed. So the individual checks are not new. Related benchmarks, such as LeakBench for clinical modeling, study agents that introduce leakage themselves. As far as we found, none of these chooses which check to run next under a fixed computing budget.
+
 ### The problem in one sentence
 
-There is no simple tool that looks at a suspiciously good score the way an experienced reviewer would: pick the most useful check for its time cost, learn from the result, then pick the next one, all within a time limit. We also have to show that this smart choosing really beats simpler methods. That is what this project tests.
+Many small tools already run leakage checks. What we could not find is a tool that spreads a fixed computing budget across the checks, adapts to each result, and reports its false alarm rate. That is the gap. We also have to show that this smart choosing really beats simpler methods. That is what this project tests.
 
 ### Why time cost matters
 
@@ -138,6 +140,12 @@ Report: **Sure about:** the column is recorded after the outcome. **Effect on th
 
 **Flaw types we hold back.** No check is built for them. Success means saying "I can't tell" or "several problems are possible", not naming the flaw.
 
+**Column descriptions.** The "was it known?" check depends on column descriptions, so they must not give the answer away by design. For planted cases, the description of a leaky column is written in one of four styles: clear, vague, silent or misleading, and the style is saved in the answer key. Results for check 3 are reported separately for each style. For real cases we use the dataset's own documentation.
+
+**Written predictions.** Before the final run, we write down where we expect the agent to beat the simple rules (for example decoys, multi-flaw cases and heavy cases at low budgets) and where we expect a tie. We report results by case type (planted flaw, decoy, multi-flaw, clean, real, held-out flaw type and heavy), so a tie is still a finding.
+
+**Compute plan.** Retraining is the expensive part, so each check is run at most once for each case and each set of removed columns, and the result and real seconds are saved. Every method and budget level is then replayed from the saved results. We write the compute plan before the first sweep, keep the 1-million-row cases to 3 or fewer, and report the cost per case.
+
 **Methods we compare against (same time limit):**
 
 - Best fixed order (tuned on practice cases only)
@@ -147,7 +155,7 @@ Report: **Sure about:** the column is recorded after the outcome. **Effect on th
 - Random choice
 - A plain AI with no checks, given only the score and the column names
 - A perfect "oracle" that knows the flaws (defined for one flaw and for several)
-- Deepchecks and a static code analyzer, as existing tools
+- Deepchecks, a static code analyzer and the closest small libraries (ml-leakcheck, LeakLens), as existing tools
 
 Each method runs at several time limits: 25%, 40%, 60% and 100% of the time needed to run all checks. We plot how good the results are against the time used.
 
@@ -196,7 +204,7 @@ We give confidence ranges, grouped by source dataset. The AI's randomness settin
 - **The AI may guess the leak from column names.** Fix: hide names, and use leaks that need the column descriptions to spot.
 - **Our test cases may be too easy.** Fix: held-back flaws, decoys, real leaky datasets, and splitting by source dataset.
 - **Luck and cherry-picking.** Fix: a separate untouched test part, careful score comparisons, and thresholds fixed in advance.
-- **Building too much.** If we fall behind, cut to 6 checks and protect the testing.
+- **Building too much.** If we fall behind, cut to 6 checks and protect the testing. Cut order: first the shuffled-answers check (check 4, narrow and expensive), then, only if still needed, the "was it known?" check (check 3). Keep the benchmark and the baselines either way.
 - **Believable flawed data takes the longest to make.**
 
 ### Time needed
